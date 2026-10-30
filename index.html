@@ -167,7 +167,7 @@ function stripLoginNumbers(text) {
   for (let i = 0; i < lines.length; i++) {
     let j = i + 1;
     while (j < lines.length && !lines[j].trim()) j++;            // نتخطى الأسطر الفاضية
-    if (j < lines.length && lines[j].includes('@')) lines[i] = lines[i].replace(/(?<!\d)[123]\d{9}(?!\d)/g, ' ');
+    if (j < lines.length && lines[j].includes('@')) lines[i] = lines[i].replace(/(?<!\d)[1-689]\d{9}(?!\d)/g, ' ');
   }
   return lines.join('\n');
 }
@@ -181,7 +181,7 @@ function grpParse(rawText, limit, maxU, sepRe, waOn) {
   const N = { multi: [], rev: new Map(), fmt: new Map(), variant: [], mergeU: [], dupId: new Map(),
               conflict: [], noIds: [], oversize: [], wa: wa.count };
   const groups = new Map();     // مفتاح الموحد ← {disp, ids, occ, forms, order}
-  const idOwner = new Map();    // الهوية ← مفتاح الموحد اللي اتحطت تحته
+  const idOwner = new Map();    // الهوية ← مجموعة مفاتيح الموحدات اللي اتحطت تحتها
   const orphans = [];
   let blockNo = 0, order = 0;
 
@@ -199,7 +199,7 @@ function grpParse(rawText, limit, maxU, sepRe, waOn) {
       if (la > lb) { [a, b] = [b, a]; reversed = true; }                       // الجزء الصغير (1-2 خانة) هو اللي ييجي الأول
       unis.push({ raw: m[0].trim(), pre: a, suf: b, disp: `${a}-${b}`, reversed });
     }
-    const ids = body.match(/(?<!\d)[123]\d{9}(?!\d)/g) || [];
+    const ids = body.match(/(?<!\d)[1-689]\d{9}(?!\d)/g) || [];
     if (!unis.length && !ids.length) continue;
     blockNo++;
 
@@ -218,10 +218,10 @@ function grpParse(rawText, limit, maxU, sepRe, waOn) {
     if (keys.length > 1) N.multi.push(`معاملة ${blockNo}: ${keys.map(k => groups.get(k).disp).join(' ، ')}`);
     const owner = keys[0];
     for (const id of ids) {
-      const cur = idOwner.get(id);
-      if (!cur) { idOwner.set(id, owner); groups.get(owner).ids.push(id); }
-      else if (cur === owner) N.dupId.set(id, (N.dupId.get(id) || 1) + 1);
-      else N.conflict.push(`${id}: ${groups.get(cur).disp} / ${groups.get(owner).disp}`);
+      let owners = idOwner.get(id);
+      if (!owners) { owners = new Set(); idOwner.set(id, owners); }
+      if (owners.has(owner)) { N.dupId.set(id, (N.dupId.get(id) || 1) + 1); continue; }   // نفس الموحد: دمج وشيل التكرار
+      owners.add(owner); groups.get(owner).ids.push(id);                                  // موحد مختلف: تتحط تحته عادي
     }
   }
 
@@ -231,6 +231,7 @@ function grpParse(rawText, limit, maxU, sepRe, waOn) {
     if (g.forms.size > 1) N.variant.push(`${[...g.forms].join(' = ')} → ${g.disp}`);
     if (!g.ids.length) N.noIds.push(g.disp); else ready.push(g);
   }
+  for (const [id, owners] of idOwner) if (owners.size > 1) N.conflict.push(`${id}: ${[...owners].map(k => groups.get(k).disp).join(' / ')}`);
   const orphanIds = [...new Set(orphans)].filter(id => !idOwner.has(id));
 
   /* التجميع: أكبر موحد الأول، وكل موحد يتحط في أقرب رسالة يملاها لأقرب رقم للحد (والموحد عمّاله مبيتقسموش)، بشرط ما تعدّيش عدد الموحدات اللي في المعاملة الحد الأقصى */
@@ -324,18 +325,21 @@ const GRP = {
   input: $('#groupInput'), limit: $('#groupLimit'), maxU: $('#groupMaxU'), stats: $('#groupStats'),
   notes: $('#groupNotes'), results: $('#groupResults'), clear: $('#groupClearBtn'), sepIn: $('#groupSepIn'), wa: $('#groupWa')
 };
-const GRP_NOTE_META = [
-  ['wa',       'info', 'رسائل واتساب اتفصلت (اتشال التاريخ واسم المرسل)'],
-  ['multi',    'rev',  'معاملة فيها أكتر من موحد مختلف (الهويات اتحطت تحت الأول)'],
-  ['rev',      'rev',  'موحدات معكوسة اتعدّل ترتيبها'],
-  ['fmt',      'info', 'موحدات اتظبط شكلها (مسافات / شرطة سفلية)'],
-  ['variant',  'info', 'نفس الموحد بشكلين (1- و 01-) واتدمجوا'],
-  ['mergeU',   'dup',  'موحدات مكررة اتدمجت'],
-  ['dupId',    'dup',  'هويات مكررة اتشالت'],
-  ['conflict', 'dup',  'هوية تحت أكتر من موحد (اتحطت تحت الأول بس)'],
-  ['noIds',    'rev',  'موحدات بدون هويات (اتتجاهلت)'],
-  ['orphan',   'rev',  'هويات بدون موحد (مش داخلة في أي معاملة)'],
-  ['oversize', 'rev',  'موحد عماله أكتر من الحد (اتحط لوحده في معاملة كاملة)']
+/* الملاحظات: اللي اتعدّل بيظهر بعدده بس، والتفاصيل بس للموحد من غير هويات والهويات من غير موحد */
+const GRP_COUNT_META = [
+  ['wa',       'رسائل واتساب اتفصلت'],
+  ['multi',    'معاملات فيها أكتر من موحد'],
+  ['rev',      'موحدات معكوسة اتعدّلت'],
+  ['fmt',      'موحدات اتظبط شكلها'],
+  ['variant',  'موحدات بشكلين اتدمجت'],
+  ['mergeU',   'موحدات مكررة اتدمجت'],
+  ['dupId',    'هويات مكررة اتشالت'],
+  ['conflict', 'هويات تحت أكتر من موحد'],
+  ['oversize', 'موحدات أكبر من الحد']
+];
+const GRP_DETAIL_META = [
+  ['noIds',  'rev', 'موحدات بدون هويات (اتتجاهلت)'],
+  ['orphan', 'rev', 'هويات بدون موحد (مش داخلة في أي معاملة)']
 ];
 let grpReport = '';
 const grpLayout = () => (document.querySelector('input[name="groupLayout"]:checked') || {}).value || 'each';
@@ -360,19 +364,27 @@ function grpRender() {
   [[r.blockCount, 'معاملات مقروءة'], [r.groups.length, 'موحدات (بعد الدمج)'], [r.workers, 'عمال (بدون تكرار)'], [r.bins.length, `معاملات ناتجة (حد ${limit} عامل / ${maxU} موحد)`]]
     .forEach(([n, label]) => { const d = el('div', 'gstat'); d.append(el('b', '', String(n)), el('span', '', label)); GRP.stats.appendChild(d); });
 
-  const head = el('div', 'sec-title'); head.appendChild(el('h3', '', 'ملاحظات التجميع'));
+  const head = el('div', 'sec-title'); head.appendChild(el('h3', '', 'ملخص التجميع'));
   const cp = el('button', 'btn quiet sm'); cp.type = 'button'; cp.textContent = 'نسخ الملاحظات';
   head.appendChild(cp); GRP.notes.appendChild(head);
   const report = [`تقرير التجميع — ${r.blockCount} معاملة مقروءة، ${r.groups.length} موحد، ${r.workers} عامل، ${r.bins.length} معاملة ناتجة (حد ${limit})`];
   let any = false;
-  GRP_NOTE_META.forEach(([k, tone, title]) => {
+  const counts = GRP_COUNT_META.map(([k, title]) => [title, (lines[k] || []).length]).filter(([, c]) => c > 0);
+  if (counts.length) {
+    any = true;
+    const row = el('div', 'gnote-b'); row.style.direction = 'rtl'; row.style.justifyContent = 'flex-start'; row.style.padding = '6px 0';
+    counts.forEach(([title, c]) => { const ch = el('span', 'chip', `${title}: ${c}`); ch.dataset.tone = 'idle'; row.appendChild(ch); });
+    GRP.notes.appendChild(row);
+    report.push('- اللي اتعدّل: ' + counts.map(([t, c]) => `${t} ${c}`).join(' ، '));
+  }
+  GRP_DETAIL_META.forEach(([k, tone, title]) => {
     const arr = lines[k]; if (!arr || !arr.length) return;
     any = true;
     const box = el('div', 'gnote'), h = el('div', 'gnote-h');
     h.append(el('span', `tag ${tone}`, title), el('b', '', `(${arr.length})`));
     const body = el('div', 'gnote-b');
-    arr.slice(0, 40).forEach(t => body.appendChild(el('code', '', t)));
-    if (arr.length > 40) body.appendChild(el('code', '', `… و ${arr.length - 40} كمان`));
+    arr.slice(0, 60).forEach(t => body.appendChild(el('code', '', t)));
+    if (arr.length > 60) body.appendChild(el('code', '', `… و ${arr.length - 60} كمان`));
     box.append(h, body); GRP.notes.appendChild(box);
     report.push(`- ${title} (${arr.length}): ${arr.join(' | ')}`);
   });
