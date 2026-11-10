@@ -248,6 +248,8 @@ function grpParse(rawText, limit, maxU, sepRe, waOn) {
     }
     if (best) { best.b.groups.push(g); best.b.size += n; } else bins.push({ groups: [g], size: n, over: false });
   }
+  // كل معاملة بتعرف حدها، عشان تعرف لو عدد عمالها أكبر من الحد (وقتها بتتكتب سطرين فاضيين + عدد العمال)
+  bins.forEach(b => { b.limit = limit; });
   bins.forEach(b => b.groups.sort((x, y) => x.order - y.order));
   /* الترتيب النهائي: 1) المعاملات اللي بالظبط = الحد  2) اللي أقل من الحد (الأقرب للحد الأول)  3) اللي أكبر من الحد (الأقرب للحد الأول) */
   const rank = b => (b.over ? 2 : (b.size === limit ? 0 : 1));
@@ -259,13 +261,18 @@ function grpParse(rawText, limit, maxU, sepRe, waOn) {
 }
 
 function grpMessageText(bin, gap, layout, gap2) {
+  let body;
   if (layout === 'split') {
     // كل الموحدات ورا بعض (موحد في كل سطر) ← فاصل ← كل الهويات (هوية في كل سطر)
     const unis = bin.groups.map(g => g.disp).join('\n');
     const ids = bin.groups.map(g => g.ids.join('\n')).join('\n');
-    return unis + '\n'.repeat((gap2 || 1) + 1) + ids;
+    body = unis + '\n'.repeat((gap2 || 1) + 1) + ids;
+  } else {
+    body = bin.groups.map(g => [g.disp, ...g.ids].join('\n')).join('\n'.repeat(gap + 1));
   }
-  return bin.groups.map(g => [g.disp, ...g.ids].join('\n')).join('\n'.repeat(gap + 1));
+  // المعاملة اللي عدد عمالها أكبر من الحد: سطرين فاضيين بعد آخر هوية، وبعدهم عدد العمال
+  if (bin.limit && bin.size > bin.limit) body += '\n\n\n' + bin.size + ' عامل';
+  return body;
 }
 
 function grpNoteLines(r) {
