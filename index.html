@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="تجميع المعاملات">
 <title>تجميع المعاملات</title>
 <style>
-:root{--bg:#f3f6f6;--surface:#fff;--surface-2:#eef3f3;--line:#d9e2e2;--ink:#12292b;--ink-2:#37575a;--ink-3:#6b8588;--accent:#0f766e;--accent-soft:#d6efec;--ok:#177a3c;--ok-soft:#dcf3e3;--warn:#8a5a00;--warn-soft:#fdeccb;--bad:#a1342b;--bad-soft:#fbe0dd;--info:#1d5fa8;--info-soft:#dbe9f8;--r:14px}
+:root{--bg:#f3f6f6;--surface:#fff;--surface-2:#eef3f3;--line:#d9e2e2;--ink:#12292b;--ink-2:#37575a;--ink-3:#6b8588;--accent:#0f766e;--accent-soft:#d6efec;--ok:#177a3c;--ok-soft:#dcf3e3;--warn:#8a5a00;--warn-soft:#fdeccb;--bad:#a1342b;--bad-soft:#fbe0dd;--info:#1d5fa8;--info-soft:#dbe9f8;--wa:#1faa59;--r:14px}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1819;--surface:#14262a;--surface-2:#1b3135;--line:#27434a;--ink:#e6f1f1;--ink-2:#b4cacc;--ink-3:#84a0a3;--accent:#2dd4bf;--accent-soft:#12403f;--ok:#5fd68a;--ok-soft:#14361f;--warn:#f0b955;--warn-soft:#3a2d10;--bad:#f28b82;--bad-soft:#3d1c19;--info:#7db8f5;--info-soft:#132c47}}
 *{box-sizing:border-box}
 [hidden]{display:none !important}
@@ -44,8 +44,10 @@ textarea:focus,input.field:focus{outline:2px solid var(--accent);outline-offset:
 .seg input:checked+span{background:var(--accent);color:#fff}
 .btn{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--surface-2);color:var(--ink);cursor:pointer;min-height:42px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
 .btn.quiet{background:transparent}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
 .btn:active{transform:scale(.97)}
 .actions{display:flex;gap:10px;margin-top:12px}
 .actions .btn{flex:1}
@@ -64,11 +66,17 @@ textarea:focus,input.field:focus{outline:2px solid var(--accent);outline-offset:
 .tag.rev{background:var(--warn-soft);color:var(--warn)}
 .tag.info{background:var(--info-soft);color:var(--info)}
 .empty{padding:26px 12px;text-align:center;color:var(--ink-3);border:1px dashed var(--line);border-radius:var(--r)}
+.gset{margin-bottom:18px}
+.gset-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.gset-head b{font-size:15px}
+.gset-head .field{flex:1 1 170px;max-width:260px;min-height:38px;padding:6px 10px;font-size:15px;direction:ltr;text-align:center}
 .gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:start}
 .gcard{min-width:0;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
 .gcard.done{border-color:var(--ok)}
+.gcard.sent{border-color:var(--wa)}
 .gcard-head{display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:var(--surface-2);border-bottom:1px solid var(--line)}
 .gcard-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gcard-row .grp{display:flex;gap:6px}
 .gcard-chips{display:flex;flex-wrap:wrap;gap:4px}
 .chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
 .chip[data-tone=ok]{background:var(--ok-soft);color:var(--ok);border-color:transparent}
@@ -78,24 +86,30 @@ textarea:focus,input.field:focus{outline:2px solid var(--accent);outline-offset:
 #toast.show{transform:translate(-50%,0);opacity:1}
 #toast[data-kind=err]{background:#8e2b24}
 #toast[data-kind=warn]{background:#7a4b08}
-@media(min-width:700px){.gstats{grid-template-columns:repeat(4,minmax(0,1fr))}.gctl{grid-template-columns:repeat(4,1fr)}.gctl .full{grid-column:auto}}
+@media(min-width:700px){.gstats{grid-template-columns:repeat(4,minmax(0,1fr))}.gctl{grid-template-columns:repeat(4,1fr)}.gctl .full{grid-column:span 2}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>تجميع المعاملات</h1>
-<p class="sub">الصق كل المعاملات مرة واحدة، حدّد عدد العمال في المعاملة الواحدة، وهتتجمّع لك في معاملات جاهزة للنسخ. كل الشغل بيحصل جوه المتصفح بتاعك ومفيش حاجة بتتبعت لأي مكان.</p>
+<p class="sub">الصق كل المعاملات مرة واحدة، حدّد عدد العمال في المعاملة الواحدة، وهتتجمّع لك في معاملات جاهزة للنسخ أو الإرسال على واتساب. كل الشغل بيحصل جوه المتصفح بتاعك ومفيش حاجة بتتبعت لأي مكان.</p>
 
 <div class="surface">
-  <div class="sec-title"><h3>المعاملات (النص الخام)</h3><span class="hint">المعاملات بتتفصل بخط <b>----------</b> (أو الفاصل اللي تكتبه تحت)، والموحد ممكن يكون فوق الهويات أو تحتها.</span></div>
+  <div class="sec-title"><h3>المعاملات (النص الخام)</h3><span class="hint">المعاملات بتتفصل بخط <b>----------</b> (أو الفاصل اللي تكتبه تحت)، والموحد ممكن يكون فوق الهويات أو تحتها، والراتب تحت الهوية أو فوقها.</span></div>
   <textarea id="groupInput" spellcheck="false" placeholder="الصق المعاملات هنا…"></textarea>
   <div class="actions">
     <button id="groupPasteBtn" class="btn primary" type="button">لصق من الحافظة</button>
     <button id="groupClearBtn" class="btn quiet" type="button">مسح النص</button>
   </div>
   <div class="gctl">
-    <label class="ctl"><span>عدد العمال في المعاملة</span><input id="groupLimit" class="field" type="number" min="1" max="1000" step="1" inputmode="numeric" value="18"></label>
+    <label class="ctl"><span id="groupLimitLbl">عدد العمال في المعاملة</span><input id="groupLimit" class="field" type="number" min="1" max="1000" step="1" inputmode="numeric" value="18"></label>
     <label class="ctl"><span>أقصى عدد موحدات</span><input id="groupMaxU" class="field" type="number" min="1" max="100" step="1" inputmode="numeric" value="8"></label>
+
+    <label class="ctl full chk"><input id="groupDual" type="checkbox"><span>تقسيم لمجموعتين (لكل مجموعة عدد عمال وإرسال لوحدها)</span></label>
+    <label class="ctl dual-only" hidden><span>المجموعة التانية: عدد العمال</span><input id="groupLimitB" class="field" type="number" min="1" max="1000" step="1" inputmode="numeric" value="8"></label>
+    <label class="ctl dual-only" hidden><span>موحدات الأولى (فاضي = النص)</span><input id="groupSplitN" class="field" type="number" min="1" step="1" inputmode="numeric" placeholder="تلقائي"></label>
+    <label class="ctl full chk"><input id="groupOverflow" type="checkbox" checked><span>قسّم الموحد الكبير: كل معاملة في الحد (ومع التقسيم لمجموعتين الزيادة تروح للتانية)</span></label>
+
     <div class="ctl"><span>شكل المعاملة</span>
       <div class="seg" role="radiogroup">
         <label><input type="radio" name="groupLayout" value="each" checked><span>موحد وتحته هوياته</span></label>
@@ -114,7 +128,15 @@ textarea:focus,input.field:focus{outline:2px solid var(--accent);outline-offset:
         <label><input type="radio" name="groupGap" value="2" checked><span>سطرين</span></label>
       </div>
     </div>
+    <div class="ctl"><span>مكان الراتب (لو فيه رواتب)</span>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="groupSal" value="under" checked><span>تحت الهوية</span></label>
+        <label><input type="radio" name="groupSal" value="above"><span>فوق الهوية</span></label>
+      </div>
+    </div>
+
     <label class="ctl full chk"><input id="groupWa" type="checkbox" checked><span>تجاهل التاريخ واسم المرسل (النسخ العادي من واتساب) واعتبار كل رسالة معاملة</span></label>
+    <label class="ctl full chk"><input id="groupAuto" type="checkbox"><span>آيفون: لو مفيش فواصل ولا رؤوس رسائل، افصل المعاملات تلقائي عند كل موحد جديد</span></label>
     <label class="ctl full"><span>الفاصل بين المعاملات (اختياري)</span><input id="groupSepIn" class="field sepfield" type="text" dir="auto" spellcheck="false" placeholder="تلقائي: ----------"></label>
   </div>
 </div>
@@ -125,7 +147,61 @@ textarea:focus,input.field:focus{outline:2px solid var(--accent);outline-offset:
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
-/* ---------- المحرك: قراءة النص + دمج المكرر + التجميع (دوال نقية بدون واجهة) ---------- */
+/* ---------- المحرك: نفس محرك التجميع بتاع البرنامج (دوال نقية بدون واجهة) + رسائل واتساب + تقسيم الآيفون ---------- */
+const UNI_MAX = 12;
+const uniIdLike = s => s.length === 10 && /^[1-689]/.test(s);
+const uniOk = (a, b) => {
+  const la = a.length, lb = b.length;
+  return (la >= 1 && la <= 2 && lb >= 2 && lb <= UNI_MAX && !uniIdLike(b)) || (lb >= 1 && lb <= 2 && la >= 2 && la <= UNI_MAX && !uniIdLike(a));
+};
+
+/* رأس رسالة واتساب (النسخ العادي من أندرويد): [7:15 م, 11/10/2026] الاسم: النص   أو   11/10/2026, 7:15 م - الاسم: النص
+   وكمان شكل الآيفون لو اتنسخ برأس: [11/10/26, 7:15:32 PM] الاسم: النص
+   بنشيله ونحط مكانه علامة فاصل (\u0001) عشان كل رسالة تبقى معاملة منفصلة */
+const WA_HEAD_RES = [
+  /^[ \t]*\[[^\]\n]{0,40}\d{1,2}:\d{2}[^\]\n]{0,40}\][ \t]*[^:\n]{1,60}:[ \t]*/gm,
+  /^[ \t]*\d{1,4}[\/.]\d{1,2}[\/.]\d{1,4}[,\u060C]?[ \t]+\d{1,2}:\d{2}(?::\d{2})?[ \t]*(?:[AaPp]\.?[Mm]\.?|[\u0645\u0635])?[ \t]*-[ \t]*[^:\n]{1,60}:[ \t]*/gm
+];
+function grpMarkWaHeaders(text) {
+  let count = 0;
+  for (const re of WA_HEAD_RES) text = text.replace(re, () => { count++; return '\n\u0001\n'; });
+  return { text, count };
+}
+
+/* 🍎 آيفون: لما تحدد كذا رسالة وتعمل نسخ، النص بيتنسخ من غير تاريخ ولا اسم مرسل ولا فواصل، فالرسايل بتلزق في بعض.
+   الحل: نفصل بنفسنا عند كل موحد جديد.
+   - الموحد فوق الهويات: المعاملة الجديدة تبدأ عند أول موحد بعد ما نكون شفنا هويات.
+   - الموحد تحت الهويات: المعاملة بتخلص عند الموحد، وأول هوية بعده بتبدأ معاملة جديدة. */
+function grpAutoSplit(text) {
+  const ID_RE = /(?<!\d)[1-689]\d{9}(?!\d)/;
+  const lineHasUni = (line) => {
+    const clean = line.replace(/(?<!\d)[1-689]\d{9}(?!\d)/g, ' ');
+    for (const m of clean.matchAll(/(?<!\d)(\d{1,12})[ \t]*[-_][ \t]*(\d{1,12})(?:[ \t]*[-_][ \t]*(\d{1,12}))?(?!\d)/g)) {
+      if (m[3] !== undefined) continue;
+      if (uniOk(m[1], m[2])) return true;
+    }
+    return false;
+  };
+  const lines = text.split('\n');
+  const kind = lines.map(l => (ID_RE.test(l) ? 'id' : (lineHasUni(l) ? 'uni' : '')));
+  const firstId = kind.indexOf('id'), firstUni = kind.indexOf('uni');
+  if (firstUni === -1 || firstId === -1) return { text, count: 0 };
+  const below = firstId < firstUni;                    // الهويات قبل الموحد؟
+  const out = []; let count = 0, seenId = false, pendingBreak = false;
+  lines.forEach((l, i) => {
+    const k = kind[i];
+    if (!below) {
+      if (k === 'uni') { if (seenId) { out.push('\u0001'); count++; } seenId = false; }
+      else if (k === 'id') seenId = true;
+    } else {
+      if (k === 'id' && pendingBreak) { out.push('\u0001'); count++; pendingBreak = false; }
+      if (k === 'uni') pendingBreak = true;
+    }
+    out.push(l);
+  });
+  return { text: out.join('\n'), count: count ? count + 1 : 0 };
+}
+
 const GRP_SEP = /-{4,}/;   // الفاصل الافتراضي: شرط ---- (4 أو أكتر) بس. أي رمز تاني (نجوم / مساواة ...) مش فاصل إلا لو انت كتبته في خانة الفاصل
 
 function grpNormalizeText(s) {
@@ -149,18 +225,6 @@ function grpBuildSep(custom) {
   return new RegExp(esc(t));
 }
 
-/* رأس رسالة واتساب (النسخ العادي): [7:15 م, 11/10/2026] الاسم: النص   أو   11/10/2026, 7:15 م - الاسم: النص
-   بنشيله ونحط مكانه علامة فاصل (\u0001) عشان كل رسالة تبقى معاملة منفصلة */
-const WA_HEAD_RES = [
-  /^[ \t]*\[[^\]\n]{0,40}\d{1,2}:\d{2}[^\]\n]{0,40}\][ \t]*[^:\n]{1,60}:[ \t]*/gm,
-  /^[ \t]*\d{1,4}[\/.]\d{1,2}[\/.]\d{1,4}[,\u060C]?[ \t]+\d{1,2}:\d{2}(?::\d{2})?[ \t]*(?:[AaPp]\.?[Mm]\.?|[\u0645\u0635])?[ \t]*-[ \t]*[^:\n]{1,60}:[ \t]*/gm
-];
-function grpMarkWaHeaders(text) {
-  let count = 0;
-  for (const re of WA_HEAD_RES) text = text.replace(re, () => { count++; return '\n\u0001\n'; });
-  return { text, count };
-}
-
 /* رقم الدخول (اليوزر): أي رقم 10 أرقام في السطر اللي قبل سطر فيه @ (كلمة السر) مش هوية، بنشيله قبل القراءة */
 function stripLoginNumbers(text) {
   const lines = String(text || '').split('\n');
@@ -172,14 +236,72 @@ function stripLoginNumbers(text) {
   return lines.join('\n');
 }
 
-function grpParse(rawText, limit, maxU, sepRe, waOn) {
+/* الراتب: سطر فيه رقم بس (1500 أو 1,500 أو 1500.50 وممكن «ريال» بعده). بنقبله بس لو لازق في هوية (تحتها أو فوقها أو في نفس سطرها) */
+function grpSalary(t) {
+  const x = String(t || '').trim().replace(/\s*(?:ريال|ر\.?\s?س|SAR)\s*$/i, '').trim();
+  return (/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(x) || /^\d{1,7}(?:\.\d+)?$/.test(x)) ? x : null;
+}
+
+/* قراءة عمال المعاملة بالترتيب مع راتب كل واحد: [{ id, sal }]. مكان الراتب (تحت الهوية ولا فوقها) بيتحدد تلقائي لكل معاملة */
+function grpReadWorkers(body) {
+  const ID_G = /(?<!\d)[1-689]\d{9}(?!\d)/g;
+  const rows = body.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const ids = l.match(ID_G) || [];
+    const sal = !ids.length ? grpSalary(l) : (ids.length === 1 ? grpSalary(l.replace(ids[0], ' ')) : null);
+    return { ids, sal, only: !ids.length && sal !== null };
+  });
+  let prevN = 0, nextN = 0;
+  rows.forEach((r, i) => { if (r.ids.length) { if (rows[i - 1] && rows[i - 1].only) prevN++; if (rows[i + 1] && rows[i + 1].only) nextN++; } });
+  const above = prevN > nextN;
+  const used = new Set(), out = [];
+  rows.forEach((r, i) => {
+    if (!r.ids.length) return;
+    if (r.ids.length > 1) { r.ids.forEach(id => out.push({ id, sal: null })); return; }
+    let sal = r.sal;
+    if (sal === null) {
+      const j = above ? i - 1 : i + 1;
+      if (rows[j] && rows[j].only && !used.has(j)) { used.add(j); sal = rows[j].sal; }
+    }
+    out.push({ id: r.ids[0], sal });
+  });
+  return out;
+}
+
+/* تعبئة قايمة موحدات في معاملات بحد عمال وحد موحدات */
+function grpPack(list, limit, maxU, N, tag) {
+  const bins = [];
+  const sorted = [...list].sort((x, y) => y.ids.length - x.ids.length || x.order - y.order);
+  for (const g of sorted) {
+    const n = g.ids.length;
+    if (n > limit) { bins.push({ groups: [g], size: n, over: true }); N.oversize.push(`${tag}${g.disp}: ${n} عامل`); continue; }
+    let best = null;
+    for (const b of bins) {
+      if (b.over || b.groups.length >= maxU || b.groups.some(x => x.key === g.key)) continue;
+      const rem = limit - b.size - n;
+      if (rem >= 0 && (!best || rem < best.rem)) best = { b, rem };
+    }
+    if (best) { best.b.groups.push(g); best.b.size += n; } else bins.push({ groups: [g], size: n, over: false });
+  }
+  bins.forEach(b => { b.limit = limit; b.groups.sort((x, y) => x.order - y.order); });
+  bins.sort((a, b) => b.size - a.size || a.groups[0].order - b.groups[0].order);   // الأكبر عمال الأول
+  return bins;
+}
+
+/* opts: { dual, limitB, firstCount, overflow } = تقسيم لمجموعتين، كل واحدة بحدها */
+function grpParse(rawText, limit, maxU, sepRe, opts) {
+  opts = opts || {};
   maxU = Math.max(1, maxU || 8);                 // أقصى عدد موحدات في المعاملة الواحدة بعد التجميع
   const norm = grpNormalizeText(rawText);
-  const wa = (waOn === false) ? { text: norm, count: 0 } : grpMarkWaHeaders(norm);
-  const splitRe = new RegExp('\\u0001|(?:' + (sepRe || GRP_SEP).source + ')');
-  const blocks = wa.text.split(splitRe).map(b => b.trim()).filter(Boolean);
+  const wa = (opts.wa === false) ? { text: norm, count: 0 } : grpMarkWaHeaders(norm);   // رسائل واتساب (أندرويد): نشيل التاريخ والمرسل
+  let work = wa.text, autoCount = 0;
+  const sepR = sepRe || GRP_SEP;
+  if (opts.autoSplit && !wa.count && !sepR.test(work)) {                              // آيفون: نسخ متعدد من غير فواصل
+    const r = grpAutoSplit(work); work = r.text; autoCount = r.count;
+  }
+  const splitRe = new RegExp('\\u0001|(?:' + sepR.source + ')');
+  const blocks = work.split(splitRe).map(b => b.trim()).filter(Boolean);
   const N = { multi: [], rev: new Map(), fmt: new Map(), variant: [], mergeU: [], dupId: new Map(),
-              conflict: [], noIds: [], oversize: [], wa: wa.count };
+              conflict: [], noIds: [], oversize: [], split: [], wa: wa.count, auto: autoCount };
   const groups = new Map();     // مفتاح الموحد ← {disp, ids, occ, forms, order}
   const idOwner = new Map();    // الهوية ← مجموعة مفاتيح الموحدات اللي اتحطت تحتها
   const orphans = [];
@@ -190,38 +312,44 @@ function grpParse(rawText, limit, maxU, sepRe, waOn) {
     const body = stripLoginNumbers(block.replace(/الرقم\s*الوطني\s*الموحد\s*[:：]?\s*\d+/g, ' '));
 
     const unis = [];
-    for (const m of body.matchAll(/(?<!\d)(\d{1,8})[ \t]*[-_][ \t]*(\d{1,8})(?:[ \t]*[-_][ \t]*(\d{1,8}))?(?!\d)/g)) {
+    for (const m of body.matchAll(/(?<!\d)(\d{1,12})[ \t]*[-_][ \t]*(\d{1,12})(?:[ \t]*[-_][ \t]*(\d{1,12}))?(?!\d)/g)) {
       if (m[3] !== undefined) continue;                                        // تاريخ زي 23-09-2026
       let a = m[1], b = m[2];
       const la = a.length, lb = b.length;
-      if (!((la <= 2 && lb >= 2 && lb <= 8) || (lb <= 2 && la >= 2 && la <= 8))) continue;
+      if (!uniOk(a, b)) continue;
       let reversed = false;
       if (la > lb) { [a, b] = [b, a]; reversed = true; }                       // الجزء الصغير (1-2 خانة) هو اللي ييجي الأول
       unis.push({ raw: m[0].trim(), pre: a, suf: b, disp: `${a}-${b}`, reversed });
     }
-    const ids = body.match(/(?<!\d)[1-689]\d{9}(?!\d)/g) || [];
-    if (!unis.length && !ids.length) continue;
+    const workers = grpReadWorkers(body);
+    if (!unis.length && !workers.length) continue;
     blockNo++;
 
     const keys = [];
     for (const u of unis) {
       const key = `${parseInt(u.pre, 10)}-${u.suf}`;                           // 1-X و 01-X نفس الموحد
       let g = groups.get(key);
-      if (!g) { g = { key, disp: u.disp, ids: [], occ: 0, forms: new Set(), order: order++ }; groups.set(key, g); }
+      if (!g) { g = { key, disp: u.disp, ids: [], items: [], occ: 0, forms: new Set(), order: order++ }; groups.set(key, g); }
       g.occ++; g.forms.add(u.disp);
       if (!keys.includes(key)) keys.push(key);
       if (u.reversed) { const k = `${u.raw} → ${u.disp}`; N.rev.set(k, (N.rev.get(k) || 0) + 1); }
       else if (u.raw !== u.disp) { const k = `${u.raw} → ${u.disp}`; N.fmt.set(k, (N.fmt.get(k) || 0) + 1); }
     }
 
-    if (!keys.length) { orphans.push(...ids); continue; }
+    if (!keys.length) { orphans.push(...workers.map(w => w.id)); continue; }
     if (keys.length > 1) N.multi.push(`معاملة ${blockNo}: ${keys.map(k => groups.get(k).disp).join(' ، ')}`);
     const owner = keys[0];
-    for (const id of ids) {
+    for (const w of workers) {
+      const id = w.id;
       let owners = idOwner.get(id);
       if (!owners) { owners = new Set(); idOwner.set(id, owners); }
-      if (owners.has(owner)) { N.dupId.set(id, (N.dupId.get(id) || 1) + 1); continue; }   // نفس الموحد: دمج وشيل التكرار
-      owners.add(owner); groups.get(owner).ids.push(id);                                  // موحد مختلف: تتحط تحته عادي
+      if (owners.has(owner)) {                                                            // نفس الموحد: دمج وشيل التكرار (ولو التكرار معاه راتب والأصل من غير راتب ناخده)
+        N.dupId.set(id, (N.dupId.get(id) || 1) + 1);
+        const ex = groups.get(owner).items.find(x => x.id === id);
+        if (ex && ex.sal === null && w.sal !== null) ex.sal = w.sal;
+        continue;
+      }
+      owners.add(owner); groups.get(owner).ids.push(id); groups.get(owner).items.push({ id, sal: w.sal });   // موحد مختلف: تتحط تحته عادي
     }
   }
 
@@ -234,44 +362,70 @@ function grpParse(rawText, limit, maxU, sepRe, waOn) {
   for (const [id, owners] of idOwner) if (owners.size > 1) N.conflict.push(`${id}: ${[...owners].map(k => groups.get(k).disp).join(' / ')}`);
   const orphanIds = [...new Set(orphans)].filter(id => !idOwner.has(id));
 
-  /* التجميع: أكبر موحد الأول، وكل موحد يتحط في أقرب رسالة يملاها لأقرب رقم للحد (والموحد عمّاله مبيتقسموش)، بشرط ما تعدّيش عدد الموحدات اللي في المعاملة الحد الأقصى */
-  const bins = [];
-  const sorted = [...ready].sort((x, y) => y.ids.length - x.ids.length || x.order - y.order);
-  for (const g of sorted) {
-    const n = g.ids.length;
-    if (n > limit) { bins.push({ groups: [g], size: n, over: true }); N.oversize.push(`${g.disp}: ${n} عامل`); continue; }
-    let best = null;
-    for (const b of bins) {
-      if (b.over || b.groups.length >= maxU) continue;   // معاملة وصلت للحد الأقصى من الموحدات
-      const rem = limit - b.size - n;
-      if (rem >= 0 && (!best || rem < best.rem)) best = { b, rem };
+  /* التجميع: أكبر موحد الأول، وكل موحد يتحط في أقرب معاملة يملاها لأقرب رقم للحد (وعمّاله مبيتقسموش)، بشرط ما تعدّيش حد الموحدات.
+     التقسيم لمجموعتين: أول N موحد (حسب ترتيب اللصق) للأولى والباقي للتانية. ولو «الزيادة» مفعّل: موحد عمّاله أكتر من حد الأولى،
+     أول الحد يفضل في الأولى والباقي بنفس الموحد يروح للتانية ويتجمّع مع موحداتها. */
+  /* قطع موحد لعدة قطع كل واحدة في الحد (نفس الموحد، عمال مختلفين) */
+  const pieces = (g, lim) => {
+    const out = [];
+    for (let i = 0; i < g.ids.length; i += lim) out.push({ ...g, ids: g.ids.slice(i, i + lim), items: g.items.slice(i, i + lim), part: true });
+    return out;
+  };
+  let sets;
+  if (opts.dual) {
+    const limB = Math.max(1, opts.limitB || limit);
+    const nA = Math.min(ready.length, opts.firstCount > 0 ? opts.firstCount : Math.ceil(ready.length / 2));
+    const listA = [], listB = [];
+    for (const g of ready.slice(0, nA)) {
+      const n = g.ids.length;
+      if (opts.overflow && n > limit) {
+        const first = { ...g, ids: g.ids.slice(0, limit), items: g.items.slice(0, limit), part: true };
+        const rest = { ...g, ids: g.ids.slice(limit), items: g.items.slice(limit) };
+        const ps = rest.ids.length > limB ? pieces(rest, limB) : [{ ...rest, part: true }];
+        listA.push(first); listB.push(...ps);
+        N.split.push(`${g.disp}: ${n} عامل ← ${limit} في الأولى + ${rest.ids.length} في التانية` + (ps.length > 1 ? ` (على ${ps.length} معاملات)` : ''));
+      } else listA.push(g);
     }
-    if (best) { best.b.groups.push(g); best.b.size += n; } else bins.push({ groups: [g], size: n, over: false });
+    for (const g of ready.slice(nA)) {
+      const n = g.ids.length;
+      if (opts.overflow && n > limB) {
+        const ps = pieces(g, limB); listB.push(...ps);
+        N.split.push(`${g.disp}: ${n} عامل ← على ${ps.length} معاملات (حد ${limB})`);
+      } else listB.push(g);
+    }
+    sets = [
+      { key: 'A', label: 'المجموعة الأولى', limit, bins: grpPack(listA, limit, maxU, N, 'الأولى: ') },
+      { key: 'B', label: 'المجموعة التانية', limit: limB, bins: grpPack(listB, limB, maxU, N, 'التانية: ') }
+    ];
+  } else {
+    const list = [];
+    for (const g of ready) {
+      const n = g.ids.length;
+      if (opts.overflow && n > limit) {
+        const ps = pieces(g, limit); list.push(...ps);
+        N.split.push(`${g.disp}: ${n} عامل ← على ${ps.length} معاملات (حد ${limit})`);
+      } else list.push(g);
+    }
+    sets = [{ key: 'S', label: '', limit, bins: grpPack(list, limit, maxU, N, '') }];
   }
-  // كل معاملة بتعرف حدها، عشان تعرف لو عدد عمالها أكبر من الحد (وقتها بتتكتب سطرين فاضيين + عدد العمال)
-  bins.forEach(b => { b.limit = limit; });
-  bins.forEach(b => b.groups.sort((x, y) => x.order - y.order));
-  /* الترتيب النهائي: 1) المعاملات اللي بالظبط = الحد  2) اللي أقل من الحد (الأقرب للحد الأول)  3) اللي أكبر من الحد (الأقرب للحد الأول) */
-  const rank = b => (b.over ? 2 : (b.size === limit ? 0 : 1));
-  bins.sort((a, b) => rank(a) - rank(b)
-    || (rank(a) === 1 ? b.size - a.size : rank(a) === 2 ? a.size - b.size : 0)
-    || a.groups[0].order - b.groups[0].order);
+  const bins = sets.flatMap(x => x.bins);
 
-  return { blockCount: blockNo, groups: ready, bins, notes: N, orphanIds, workers: idOwner.size };
+  return { blockCount: blockNo, groups: ready, bins, sets, notes: N, orphanIds, workers: idOwner.size };
 }
 
-function grpMessageText(bin, gap, layout, gap2) {
+function grpMessageText(bin, gap, layout, gap2, salPos) {
+  const worker = it => (it.sal === null || it.sal === undefined) ? [it.id] : (salPos === 'above' ? [it.sal, it.id] : [it.id, it.sal]);   // العامل وراتبه (لو موجود)
   let body;
   if (layout === 'split') {
     // كل الموحدات ورا بعض (موحد في كل سطر) ← فاصل ← كل الهويات (هوية في كل سطر)
     const unis = bin.groups.map(g => g.disp).join('\n');
-    const ids = bin.groups.map(g => g.ids.join('\n')).join('\n');
+    const ids = bin.groups.flatMap(g => g.items.flatMap(worker)).join('\n');
     body = unis + '\n'.repeat((gap2 || 1) + 1) + ids;
   } else {
-    body = bin.groups.map(g => [g.disp, ...g.ids].join('\n')).join('\n'.repeat(gap + 1));
+    body = bin.groups.map(g => [g.disp, ...g.items.flatMap(worker)].join('\n')).join('\n'.repeat(gap + 1));
   }
-  // المعاملة اللي عدد عمالها أكبر من الحد: سطرين فاضيين بعد آخر هوية، وبعدهم عدد العمال
-  if (bin.limit && bin.size > bin.limit) body += '\n\n\n' + bin.size + ' عامل';
+  // كل معاملة: سطرين فاضيين بعد آخر عامل، وبعدهم عدد العمال
+  body += '\n\n\n' + bin.size + ' عامل';
   return body;
 }
 
@@ -288,9 +442,12 @@ function grpNoteLines(r) {
     noIds: N.noIds,
     orphan: r.orphanIds,
     oversize: N.oversize,
-    wa: N.wa ? [`${N.wa} رسالة واتساب (اتشال منها التاريخ واسم المرسل)`] : []
+    split: N.split,
+    wa: N.wa ? [`${N.wa} رسالة واتساب (اتشال منها التاريخ واسم المرسل)`] : [],
+    auto: N.auto ? [`${N.auto} معاملة اتفصلت تلقائي (نسخ من الآيفون)`] : []
   };
 }
+
 
 /* ============================== الواجهة (نسخة الويب) ============================== */
 const $ = (s) => document.querySelector(s);
@@ -328,13 +485,33 @@ async function copyText(text) {
   } catch (e) { return false; }
 }
 
+/* ---------- واتساب: فتح واتساب بالرسالة جاهزة (على الموبايل مفيش إرسال تلقائي، فبنفتح واتساب والمستخدم يختار الشات ويدوس إرسال) ---------- */
+const hashText = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h >>> 0); };
+let waSent = new Set(); try { waSent = new Set(JSON.parse(store.get('wps.web.waSent', '[]'))); } catch (e) {}
+const saveSent = () => store.set('wps.web.waSent', JSON.stringify([...waSent].slice(-3000)));
+async function openWhatsApp(text, phone) {
+  const num = String(phone || '').replace(/\D/g, '');
+  const base = 'https://wa.me/' + num;
+  const url = base + '?text=' + encodeURIComponent(text);
+  if (url.length > 7000) {                       // الرابط الطويل بيتقطع: ننسخ النص وواتساب يتفتح من غير نص
+    const ok = await copyText(text);
+    toast(ok ? 'المعاملة طويلة: اتنسخت، الصقها في واتساب.' : 'المعاملة طويلة، انسخها يدوي.', 'warn', 3200);
+    window.location.href = base;
+    return;
+  }
+  const w = window.open(url, '_blank');
+  if (!w) window.location.href = url;
+}
+
 const GRP = {
   input: $('#groupInput'), limit: $('#groupLimit'), maxU: $('#groupMaxU'), stats: $('#groupStats'),
-  notes: $('#groupNotes'), results: $('#groupResults'), clear: $('#groupClearBtn'), sepIn: $('#groupSepIn'), wa: $('#groupWa')
+  notes: $('#groupNotes'), results: $('#groupResults'), clear: $('#groupClearBtn'), sepIn: $('#groupSepIn'), wa: $('#groupWa'),
+  dual: $('#groupDual'), limitB: $('#groupLimitB'), splitN: $('#groupSplitN'), overflow: $('#groupOverflow'), auto: $('#groupAuto')
 };
 /* الملاحظات: اللي اتعدّل بيظهر بعدده بس، والتفاصيل بس للموحد من غير هويات والهويات من غير موحد */
 const GRP_COUNT_META = [
   ['wa',       'رسائل واتساب اتفصلت'],
+  ['auto',     'معاملات اتفصلت تلقائي (آيفون)'],
   ['multi',    'معاملات فيها أكتر من موحد'],
   ['rev',      'موحدات معكوسة اتعدّلت'],
   ['fmt',      'موحدات اتظبط شكلها'],
@@ -342,7 +519,8 @@ const GRP_COUNT_META = [
   ['mergeU',   'موحدات مكررة اتدمجت'],
   ['dupId',    'هويات مكررة اتشالت'],
   ['conflict', 'هويات تحت أكتر من موحد'],
-  ['oversize', 'موحدات أكبر من الحد']
+  ['oversize', 'موحدات أكبر من الحد'],
+  ['split',    'موحدات اتقسمت على أكتر من معاملة']
 ];
 const GRP_DETAIL_META = [
   ['noIds',  'rev', 'موحدات بدون هويات (اتتجاهلت)'],
@@ -352,29 +530,37 @@ let grpReport = '';
 const grpLayout = () => (document.querySelector('input[name="groupLayout"]:checked') || {}).value || 'each';
 const grpGap2 = () => Number((document.querySelector('input[name="groupGap2"]:checked') || {}).value || 1);
 const grpGap = () => Number((document.querySelector('input[name="groupGap"]:checked') || {}).value || 2);
+const grpSal = () => (document.querySelector('input[name="groupSal"]:checked') || {}).value || 'under';
 
 function grpRender() {
   const raw = GRP.input.value;
   const limit = Math.min(1000, parseInt(GRP.limit.value, 10) || 0);
   const maxU = Math.min(100, Math.max(1, parseInt(GRP.maxU.value, 10) || 8));
+  const dual = GRP.dual.checked, limitB = Math.min(1000, parseInt(GRP.limitB.value, 10) || 0), splitN = parseInt(GRP.splitN.value, 10) || 0, overflow = GRP.overflow.checked;
   GRP.results.replaceChildren(); GRP.stats.replaceChildren(); GRP.notes.replaceChildren(); GRP.notes.hidden = true;
   grpReport = '';
 
   if (!raw.trim()) { GRP.results.appendChild(el('div', 'empty', 'ألصق المعاملات واكتب عدد العمال، وهتظهر لك المعاملات المجمّعة هنا.')); return; }
   if (limit < 1) { GRP.results.appendChild(el('div', 'empty', 'اكتب عدد العمال في المعاملة الواحدة (1 أو أكتر).')); return; }
+  if (dual && limitB < 1) { GRP.results.appendChild(el('div', 'empty', 'اكتب عدد العمال للمجموعة التانية (1 أو أكتر).')); return; }
   store.set('wps.group.limit', String(limit));
+  store.set('wps.group.limitB', String(limitB || 8));
   store.set('wps.group.maxU', String(maxU));
+  store.set('wps.group.splitN', GRP.splitN.value);
+  store.set('wps.group.overflow', overflow ? '1' : '0');
   store.set('wps.group.sepIn', GRP.sepIn.value);
-  const r = grpParse(raw, limit, maxU, grpBuildSep(GRP.sepIn.value), GRP.wa.checked), gap = grpGap(), layout = grpLayout(), gap2 = grpGap2();
+  const r = grpParse(raw, limit, maxU, grpBuildSep(GRP.sepIn.value), { dual, limitB, firstCount: splitN, overflow, wa: GRP.wa.checked, autoSplit: GRP.auto.checked });
+  const gap = grpGap(), layout = grpLayout(), gap2 = grpGap2(), salPos = grpSal();
   const lines = grpNoteLines(r);
 
-  [[r.blockCount, 'معاملات مقروءة'], [r.groups.length, 'موحدات (بعد الدمج)'], [r.workers, 'عمال (بدون تكرار)'], [r.bins.length, `معاملات ناتجة (حد ${limit} عامل / ${maxU} موحد)`]]
+  [[r.blockCount, 'معاملات مقروءة'], [r.groups.length, 'موحدات (بعد الدمج)'], [r.workers, 'عمال (بدون تكرار)'],
+   ...(dual ? r.sets.map(x => [x.bins.length, `${x.label} (حد ${x.limit})`]) : [[r.bins.length, `معاملات ناتجة (حد ${limit} عامل / ${maxU} موحد)`]])]
     .forEach(([n, label]) => { const d = el('div', 'gstat'); d.append(el('b', '', String(n)), el('span', '', label)); GRP.stats.appendChild(d); });
 
   const head = el('div', 'sec-title'); head.appendChild(el('h3', '', 'ملخص التجميع'));
   const cp = el('button', 'btn quiet sm'); cp.type = 'button'; cp.textContent = 'نسخ الملاحظات';
   head.appendChild(cp); GRP.notes.appendChild(head);
-  const report = [`تقرير التجميع — ${r.blockCount} معاملة مقروءة، ${r.groups.length} موحد، ${r.workers} عامل، ${r.bins.length} معاملة ناتجة (حد ${limit})`];
+  const report = [`تقرير التجميع — ${r.blockCount} معاملة مقروءة، ${r.groups.length} موحد، ${r.workers} عامل، ${r.bins.length} معاملة ناتجة (${dual ? 'حد ' + limit + ' / ' + limitB : 'حد ' + limit})`];
   let any = false;
   const counts = GRP_COUNT_META.map(([k, title]) => [title, (lines[k] || []).length]).filter(([, c]) => c > 0);
   if (counts.length) {
@@ -401,48 +587,113 @@ function grpRender() {
   GRP.notes.hidden = false;
 
   if (!r.bins.length) { GRP.results.appendChild(el('div', 'empty', 'مش لاقي موحدات مع هويات في النص ده.')); return; }
-  const cards = el('div', 'gcards');
-  const kindOf = b => (b.over ? 'gt' : (b.size === limit ? 'eq' : 'lt'));
-  const RANK = { eq: 0, lt: 1, gt: 2 };
-  const bins = [...r.bins].sort((a, b) => {
-    const ka = kindOf(a), kb = kindOf(b);
-    if (ka !== kb) return RANK[ka] - RANK[kb];
-    if (ka === 'gt') return a.size - b.size;
-    return 0;
-  });
-  bins.forEach((b, i) => {
-    const text = grpMessageText(b, gap, layout, gap2);
-    const card = el('div', 'gcard'), hd = el('div', 'gcard-head');
-    const row = el('div', 'gcard-row'), chips = el('div', 'gcard-chips');
-    const full = !b.over && b.size === limit;
-    const c1 = el('span', 'chip', `${b.size} / ${limit} عامل`); c1.dataset.tone = b.over ? 'warn' : (full ? 'ok' : 'idle');
-    chips.append(c1, el('span', 'chip', `${b.groups.length} / ${maxU} موحد`));
-    if (b.over) { const c = el('span', 'chip', 'أكبر من الحد'); c.dataset.tone = 'warn'; chips.appendChild(c); }
-    const btn = el('button', 'btn primary sm'); btn.type = 'button';
-    const lbl = el('span', '', 'نسخ'); btn.appendChild(lbl);
-    btn.onclick = async () => {
-      if (!(await copyText(text))) { toast('تعذّر النسخ.', 'err', 2500); return; }
-      card.classList.add('done'); lbl.textContent = 'تم ✓';
-      setTimeout(() => { lbl.textContent = 'نسخ'; }, 1800);
+
+  /* كروت مجموعة واحدة + أدوات واتساب بتاعتها */
+  const mkSet = (set) => {
+    const cards = el('div', 'gcards'), items = [];
+    const wrap = el('div', 'gset');
+    const phoneKey = 'wps.web.waPhone.' + set.key;
+    const phoneIn = el('input', 'field'); phoneIn.type = 'tel'; phoneIn.inputMode = 'numeric'; phoneIn.dir = 'ltr';
+    phoneIn.placeholder = 'رقم الشات (اختياري)'; phoneIn.value = store.get(phoneKey, '');
+    phoneIn.addEventListener('input', () => store.set(phoneKey, phoneIn.value));
+    const nextBtn = el('button', 'btn wa sm'); nextBtn.type = 'button';
+
+    const refresh = () => {
+      let left = 0;
+      items.forEach(it => {
+        const sent = waSent.has(it.h);
+        it.card.classList.toggle('sent', sent);
+        it.sentChip.hidden = !sent;
+        if (!sent) left++;
+      });
+      nextBtn.textContent = left ? `واتساب: ابعت التالي (${left})` : 'كله اتبعت ✓';
+      nextBtn.disabled = !left;
     };
-    row.append(el('b', '', `معاملة ${i + 1}`), btn);
-    hd.append(row, chips);
-    card.append(hd, el('pre', 'gtext', text)); cards.appendChild(card);
-  });
-  GRP.results.appendChild(cards);
+    const sendItem = async (it) => {
+      waSent.add(it.h); saveSent(); refresh();
+      await openWhatsApp(it.text, phoneIn.value);
+    };
+
+    set.bins.forEach((b, i) => {
+      const text = grpMessageText(b, gap, layout, gap2, salPos);
+      const card = el('div', 'gcard'), hd = el('div', 'gcard-head');
+      const row = el('div', 'gcard-row'), chips = el('div', 'gcard-chips');
+      const full = !b.over && b.size === b.limit;
+      const c1 = el('span', 'chip', `${b.size} / ${b.limit} عامل`); c1.dataset.tone = b.over ? 'warn' : (full ? 'ok' : 'idle');
+      chips.append(c1, el('span', 'chip', `${b.groups.length} / ${maxU} موحد`));
+      if (b.over) { const c = el('span', 'chip', 'أكبر من الحد'); c.dataset.tone = 'warn'; chips.appendChild(c); }
+      if (b.groups.some(g => g.part)) { const c = el('span', 'chip', 'موحد متقسّم'); c.dataset.tone = 'idle'; chips.appendChild(c); }
+      const sentChip = el('span', 'chip', 'اتبعت ✓'); sentChip.dataset.tone = 'ok'; sentChip.hidden = true; chips.appendChild(sentChip);
+
+      const btn = el('button', 'btn primary sm'); btn.type = 'button';
+      const lbl = el('span', '', 'نسخ'); btn.appendChild(lbl);
+      btn.onclick = async () => {
+        if (!(await copyText(text))) { toast('تعذّر النسخ.', 'err', 2500); return; }
+        card.classList.add('done'); lbl.textContent = 'تم ✓';
+        setTimeout(() => { lbl.textContent = 'نسخ'; }, 1800);
+      };
+      const wbtn = el('button', 'btn wa sm', 'واتساب'); wbtn.type = 'button';
+      const it = { text, h: hashText(text), card, sentChip };
+      wbtn.onclick = () => sendItem(it);
+      const grp = el('div', 'grp'); grp.append(btn, wbtn);
+      row.append(el('b', '', `معاملة ${i + 1}`), grp);
+      hd.append(row, chips);
+      card.append(hd, el('pre', 'gtext', text)); cards.appendChild(card);
+      items.push(it);
+    });
+
+    const tot = set.bins.reduce((a, b) => a + b.size, 0);
+    if (dual) {
+      const sh = el('div', 'gset-head');
+      const cc = el('span', 'chip', `${set.bins.length} معاملة · ${tot} عامل`); cc.dataset.tone = 'idle';
+      sh.append(el('b', '', `${set.label} — حد ${set.limit} عامل`), cc, phoneIn, nextBtn);
+      wrap.appendChild(sh);
+    } else {
+      const sh = el('div', 'gset-head');
+      sh.append(el('b', '', `${set.bins.length} معاملة`), phoneIn, nextBtn);
+      wrap.appendChild(sh);
+    }
+    nextBtn.onclick = () => { const it = items.find(x => !waSent.has(x.h)); if (it) sendItem(it); };
+    wrap.appendChild(items.length ? cards : el('div', 'empty', 'مفيش معاملات في المجموعة دي.'));
+    refresh();
+    return wrap;
+  };
+  r.sets.forEach(set => GRP.results.appendChild(mkSet(set)));
+
+  const reset = el('button', 'btn quiet sm', 'مسح علامات «اتبعت»'); reset.type = 'button';
+  reset.onclick = () => { waSent.clear(); saveSent(); grpRender(); toast('اتمسحت علامات الإرسال.', 'ok', 1600); };
+  const foot = el('div', 'actions'); foot.appendChild(reset); GRP.results.appendChild(foot);
 }
 
 let _grpTimer = null;
 const grpSoon = () => { clearTimeout(_grpTimer); _grpTimer = setTimeout(grpRender, 120); };
 GRP.limit.value = store.get('wps.group.limit', '18');
+GRP.limitB.value = store.get('wps.group.limitB', '8');
 GRP.maxU.value = store.get('wps.group.maxU', '8');
+GRP.splitN.value = store.get('wps.group.splitN', '');
 GRP.sepIn.value = store.get('wps.group.sepIn', '');
+GRP.overflow.checked = store.get('wps.group.overflow', '1') === '1';
+GRP.dual.checked = store.get('wps.group.dual', '0') === '1';
 GRP.wa.checked = store.get('wps.group.wa', '1') === '1';
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+GRP.auto.checked = store.get('wps.group.auto', isIOS ? '1' : '0') === '1';
 GRP.wa.addEventListener('change', () => { store.set('wps.group.wa', GRP.wa.checked ? '1' : '0'); grpRender(); });
+GRP.auto.addEventListener('change', () => { store.set('wps.group.auto', GRP.auto.checked ? '1' : '0'); grpRender(); });
+GRP.overflow.addEventListener('change', grpRender);
+const grpSyncDual = () => {
+  $$('.dual-only').forEach(x => { x.hidden = !GRP.dual.checked; });
+  $('#groupLimitLbl').textContent = GRP.dual.checked ? 'المجموعة الأولى: عدد العمال' : 'عدد العمال في المعاملة';
+};
+grpSyncDual();
+GRP.dual.addEventListener('change', () => { store.set('wps.group.dual', GRP.dual.checked ? '1' : '0'); grpSyncDual(); grpRender(); });
 (function () {
   const g = store.get('wps.group.gap', '2');
   $$('input[name="groupGap"]').forEach(r => { r.checked = r.value === g; });
   if (!$$('input[name="groupGap"]').some(r => r.checked)) $('input[name="groupGap"][value="2"]').checked = true;
+  const s = store.get('wps.group.sal', 'under');
+  $$('input[name="groupSal"]').forEach(r => { r.checked = r.value === s; });
+  if (!$$('input[name="groupSal"]').some(r => r.checked)) $('input[name="groupSal"][value="under"]').checked = true;
+  $$('input[name="groupSal"]').forEach(r => r.addEventListener('change', () => { store.set('wps.group.sal', r.value); grpRender(); }));
 })();
 (function () {
   const syncLayoutUI = () => {
@@ -462,6 +713,8 @@ GRP.wa.addEventListener('change', () => { store.set('wps.group.wa', GRP.wa.check
 })();
 GRP.input.addEventListener('input', grpSoon);
 GRP.limit.addEventListener('input', grpSoon);
+GRP.limitB.addEventListener('input', grpSoon);
+GRP.splitN.addEventListener('input', grpSoon);
 GRP.maxU.addEventListener('input', grpSoon);
 GRP.sepIn.addEventListener('input', grpSoon);
 $$('input[name="groupGap"]').forEach(r => r.addEventListener('change', () => { store.set('wps.group.gap', r.value); grpRender(); }));
